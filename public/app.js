@@ -189,7 +189,7 @@
     const head2 = d.weeks.map(() => `<th class="sub wk-start" scope="col">Smash</th><th class="sub" scope="col">Race</th>`).join("");
     const body = d.teams
       .map((t) => `<tr>
-        <th class="team-col" scope="row"><div class="ocell">${t.position != null ? `<span class="opos">${t.position}</span>` : ""}<span class="oname"><b>${tdot(t.sponsor)}${esc(tname(t.sponsor))}</b><small>${esc(t.sponsor)} · Capt ${pin(t.captain)}</small></span></div></th>
+        <th class="team-col" scope="row"><div class="ocell">${t.position != null ? `<span class="opos">${t.position}</span>` : ""}<span class="oname"><b>${tdot(t.sponsor)}${esc(tname(t.sponsor))}</b><small><span>${esc(t.sponsor)} ·</span> <span>Capt ${pin(t.captain)}</span></small></span></div></th>
         ${d.weeks.map((w) => { const c = t.weeks[w.id] || {}; return `<td class="num wk-start">${pts(c.smash)}</td><td class="num"${c.raceBonus ? ` title="${c.race - c.raceBonus} for race place + ${c.raceBonus} bonus round"` : ""}>${pts(c.race)}${c.raceBonus ? `<small class="bonus-note">+${c.raceBonus}</small>` : ""}</td>`; }).join("")}
         <td class="num tot">${pts(t.total)}</td>
       </tr>`)

@@ -47,8 +47,8 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,6vw,40px);lin
 
 /* Track tabs */
 .tracks-scroll{overflow-x:auto;margin-inline:-4px;padding-inline:4px;scrollbar-width:thin}
-.tracks{display:grid;grid-template-columns:repeat(var(--n,6),minmax(96px,1fr));gap:6px;padding:4px;background:var(--sunken);border:1px solid var(--line);border-radius:8px;min-width:min-content}
-.track-tab{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 12px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--muted);font:600 15px var(--display);letter-spacing:.02em;cursor:pointer;text-align:left}
+.tracks{display:grid;grid-template-columns:repeat(var(--n,6),minmax(max-content,1fr));gap:6px;padding:4px;background:var(--sunken);border:1px solid var(--line);border-radius:8px;min-width:min-content}
+.track-tab{min-width:96px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 12px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--muted);font:600 15px var(--display);letter-spacing:.02em;cursor:pointer;text-align:left;white-space:nowrap}
 .track-tab .state{display:flex;align-items:center;gap:5px;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase}
 .track-tab .state::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.7}
 .track-tab[data-status="live"] .state,.track-tab[data-status="locking"] .state{color:var(--ok)}
@@ -59,7 +59,7 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,6vw,40px);lin
 .track-tab:disabled .state::before{display:none}
 .track-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-.overall-tab{border-right:1px solid var(--line)!important;border-radius:6px}
+.overall-tab[data-id="pilots"]{border-right:1px solid var(--line)!important;border-radius:6px}
 .overall-tab{justify-content:center}
 
 /* Status strip */
@@ -258,9 +258,9 @@ footer{color:var(--muted);font-size:12.5px;display:flex;flex-direction:column;ga
   .pos{font-size:24px}
   .total{grid-column:2;text-align:left;display:flex;gap:10px;align-items:baseline}
   .pilots td{padding:7px 12px}
-  .tracks{grid-template-columns:repeat(var(--n,6),minmax(84px,1fr))}
-  .ocell{min-width:9.5rem}
-  .overall th,.overall td{padding:8px 8px}
+  .tracks{gap:4px}
+  .track-tab{min-width:76px;padding:7px 10px;font-size:14px}
+  .track-tab .state{font-size:10px}
 }
 @media (prefers-reduced-motion: reduce){.status[data-state="busy"] .dot{animation:none}.save-state[data-state="busy"]::before{animation:none}.fold>summary h2::before{transition:none}}
 @media (max-width:420px){.stbl th,.stbl td{padding:6px 5px}}
@@ -533,3 +533,25 @@ footer{color:var(--muted);font-size:12.5px;display:flex;flex-direction:column;ga
 .fwk li.tk{font:600 12px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:10px 0 2px}
 .fwk li .medal{flex:none;min-width:20px;width:auto;padding:0 4px;font-size:10.5px}
 .dh-l .pin{font-weight:600}
+
+/* Phones: a slimmer frozen first column in the season tables so more columns show beside it */
+@media (max-width:520px){
+  .overall{font-size:13px}
+  .overall th,.overall td{padding:7px 6px}
+  .overall thead th{font-size:10px}
+  .overall thead .wk{font-size:13px}
+  .overall .num{min-width:3.5ch}
+  .overall .rc small{font-size:10px}
+  .ocell{min-width:0;gap:6px}
+  .opos{font-size:14px;min-width:1.1ch}
+  .oname{max-width:44vw;white-space:normal}
+  .oname b{font-size:13px;line-height:1.2;white-space:nowrap}
+  .oname small{font-size:10.5px;line-height:1.25}
+  .oname small > span{white-space:nowrap}
+  .overall .tdot{width:9px;height:9px;margin-right:5px}
+  .pv-table{font-size:12.5px}
+  .pv-table th,.pv-table td{padding:6px 7px}
+  .pv-table thead th{font-size:10px}
+  .pv-table .who{min-width:0;max-width:40vw;white-space:normal}
+  .pv-table .who small{font-size:10.5px}
+}
