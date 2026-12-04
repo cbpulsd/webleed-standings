@@ -340,7 +340,10 @@
         if (b.dataset.stat) { pv.stat = b.dataset.stat; pv.statAll = false; sel = `[data-stat="${pv.stat}"]`; }
         else if (b.dataset.bat) { pv.bat = b.dataset.bat; pv.batAll = false; sel = `[data-bat="${pv.bat}"]`; }
         else { const k = b.dataset.all === "stat" ? "statAll" : "batAll"; pv[k] = !pv[k]; sel = `[data-all="${b.dataset.all}"]`; }
+        // Keep each chip row where it was scrolled; re-rendering would snap it back to the start.
+        const xs = [...body.querySelectorAll(".chips")].map((c) => c.scrollLeft);
         renderPvBody(d);
+        body.querySelectorAll(".chips").forEach((c, i) => { c.scrollLeft = xs[i] || 0; });
         body.querySelector(sel)?.focus({ preventScroll: true });
       };
       return;
