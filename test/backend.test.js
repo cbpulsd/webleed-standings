@@ -895,3 +895,12 @@ test("a quad the game feed only gives by id is learned once from the public page
   assert.equal(site.calls, pageCalls);
   assert.equal(r.record.rows.find((x) => x.name === "Blastaa").model, "Cetus PRO");
 });
+
+test("Track 5 counts only the Mobula 6 2024, not the older Mobula 6", async () => {
+  const { quadAllowed } = await import("../src/standings.js");
+  const { TRACKS } = await import("../src/config.js");
+  const quad = TRACKS.find((t) => t.id === 5).quad;
+  assert.equal(quadAllowed({ model: "Mobula 6 2024" }, quad), true);
+  assert.equal(quadAllowed({ model: "Mobula 6" }, quad), false);
+  assert.equal(quadAllowed({ model: "AcroBee PMB" }, quad), false);
+});

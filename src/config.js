@@ -66,7 +66,15 @@ export const TRACKS = [
     quad: { name: "AcroBee PMB", ids: [] },
     raceDay: "2026-12-06",
   },
-  { id: 5, name: "Track 5" },
+  {
+    id: 5,
+    name: "Track 5",
+    leaderboardUrl: "https://www.velocidrone.com/leaderboard/21/2242/All",
+    opensAt: "2026-12-06T05:00:00Z", // right after Track 4 locks
+    locksAt: "2026-12-13T04:59:00Z", // Sat Dec 12, 11:59 PM Eastern
+    quad: { name: "Mobula 6 2024", ids: [] }, // not the older "Mobula 6"
+    raceDay: "2026-12-13",
+  },
   { id: 6, name: "Track 6" },
 ];
 
