@@ -75,7 +75,15 @@ export const TRACKS = [
     quad: { name: "Mobula 6 2024", ids: [] }, // not the older "Mobula 6"
     raceDay: "2026-12-13",
   },
-  { id: 6, name: "Track 6" },
+  {
+    id: 6,
+    name: "Track 6",
+    leaderboardUrl: "https://www.velocidrone.com/leaderboard/16/2245/All",
+    opensAt: "2026-12-13T05:00:00Z", // right after Track 5 locks
+    locksAt: "2026-12-20T04:59:00Z", // Sat Dec 19, 11:59 PM Eastern
+    quad: { name: "Air 65 Racing", ids: [] },
+    raceDay: "2026-12-20",
+  },
 ];
 
 // Race director page password, stored as a SHA-256 hash so it isn't in the code.
