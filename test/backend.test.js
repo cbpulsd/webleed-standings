@@ -904,3 +904,9 @@ test("Track 5 counts only the Mobula 6 2024, not the older Mobula 6", async () =
   assert.equal(quadAllowed({ model: "Mobula 6" }, quad), false);
   assert.equal(quadAllowed({ model: "AcroBee PMB" }, quad), false);
 });
+
+test("Week 5 Semifinal 2 tie goes to WREKD by league decision", async () => {
+  const { decisionsFor } = await import("../src/copilot.js");
+  const { TRACKS } = await import("../src/config.js");
+  assert.equal(decisionsFor(TRACKS.find((t) => t.id === 5), {}).semi2.winner, "WREKD");
+});

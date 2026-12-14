@@ -150,6 +150,7 @@ export const COPILOT = {
 // match id (semi1, semi2, final, third): the sponsor the league gave the match to.
 export const BONUS_DECISIONS = {
   2: { third: { winner: "NewBeeDrone", note: "tied 54–54, league decision" } },
+  5: { semi2: { winner: "WREKD", note: "tied 54–54, league decision" } },
 };
 
 // League-set times that replace what Velocidrone lists, by track and roster name.
