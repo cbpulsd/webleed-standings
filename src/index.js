@@ -329,8 +329,9 @@ async function weekPoints(env, track, now) {
 async function overall(env, now) {
   const saved = (await env.STANDINGS.get("overall", "json")) || {};
   const points = saved.points || {};
-  const weeks = TRACKS.map((t) => ({ id: t.id, name: t.name, label: `Week ${t.id}` }));
-  const computed = Object.fromEntries(await Promise.all(TRACKS.map(async (t) => [t.id, await weekPoints(env, t, now).catch((e) => (console.error(e), null))])));
+  const season = TRACKS.filter((t) => !t.finals); // the Finals track adds no season points
+  const weeks = season.map((t) => ({ id: t.id, name: t.name, label: `Week ${t.id}` }));
+  const computed = Object.fromEntries(await Promise.all(season.map(async (t) => [t.id, await weekPoints(env, t, now).catch((e) => (console.error(e), null))])));
   const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
   const teams = TEAMS.map((t, order) => {
     const byWeek = {};
@@ -398,7 +399,7 @@ function withLatest(track, record, hist) {
 async function pilotWeeks(env, now) {
   const out = [];
   for (const track of TRACKS) {
-    if (!track.leaderboardUrl) continue;
+    if (!track.leaderboardUrl || track.finals) continue; // season weeks only
     const record = await getRecord(env, track.id);
     if (record?.status !== "locked") continue;
     const races = track.raceDay ? await racesFor(env, track, now) : null;
@@ -457,7 +458,7 @@ export async function copilotSchedule(env, now, deps = {}) {
 
 // Who each team sat out in the other weeks: { "<sponsor>": { "<pilot>": [weekIds] } }
 async function satBefore(env, track) {
-  const others = TRACKS.filter((t) => t.id !== track.id);
+  const others = TRACKS.filter((t) => t.id !== track.id && !t.finals);
   const docs = await Promise.all(others.map((t) => raceStore(env, t.id).docs()));
   const out = {};
   docs.forEach((doc, i) => {
@@ -471,6 +472,7 @@ function summary(track, record, now) {
   return {
     id: track.id,
     name: track.name,
+    ...(track.finals ? { finals: true } : {}),
     status,
     locksAt: track.locksAt || null,
     leaderboardUrl: track.leaderboardUrl || null,

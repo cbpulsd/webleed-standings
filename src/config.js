@@ -84,6 +84,15 @@ export const TRACKS = [
     quad: { name: "Air 65 Racing", ids: [] },
     raceDay: "2026-12-20",
   },
+  {
+    id: 7,
+    name: "Finals",
+    finals: true, // Championship qualifying: Smash only, not in season points, no race import
+    // leaderboardUrl: pending — the tab stays grayed out until it's set
+    opensAt: "2026-12-20T05:00:00Z", // right after Track 6 locks
+    locksAt: "2027-01-03T04:59:00Z", // Sat Jan 2, 11:59 PM Eastern (Championship is Sun Jan 3)
+    quad: { name: "Hummingbird RS", ids: [121] },
+  },
 ];
 
 // Race director page password, stored as a SHA-256 hash so it isn't in the code.

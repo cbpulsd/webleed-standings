@@ -111,6 +111,11 @@
     $("viewOverall").hidden = !isOverall();
     $("viewPilotStats").hidden = !isPilots();
     document.querySelector(".wrap").classList.toggle("wide", o);
+    // The Finals tab is Smash only: no Races or Race Stats views.
+    const fin = !o && !!currentTrack()?.finals;
+    $("viewRacesBtn").hidden = fin;
+    $("viewRaceStatsBtn").hidden = fin;
+    if (fin && (state.view === "races" || state.view === "racestats")) state.view = "teams";
     if (o) { $("viewTeams").hidden = true; $("viewPilots").hidden = true; $("viewRaces").hidden = true; $("viewStats").hidden = true; $("viewRaceStats").hidden = true; liveStop(); }
     else showView(state.view);
   }
@@ -138,7 +143,9 @@
     $("title").textContent = `${t.name} Team Standings`;
     document.title = `Season 5 ${t.name} Standings`;
     const link = t.leaderboardUrl ? ` from the <a href="${esc(t.leaderboardUrl)}" target="_blank" rel="noopener">Velocidrone leaderboard</a>` : "";
-    $("sub").innerHTML = `Combined lap times for each team's five pilots${link}. Lowest combined time leads. Pilots without a posted time count as 999.99.`;
+    $("sub").innerHTML = t.finals
+      ? `Championship leaderboard times for each team's five pilots${link}. Lowest combined time leads. Pilots without a posted time count as 999.99. Every pilot needs a time here to race in the Championship; it adds no season points.`
+      : `Combined lap times for each team's five pilots${link}. Lowest combined time leads. Pilots without a posted time count as 999.99.`;
   }
 
   function setStatus(kind, msg, meta = []) {

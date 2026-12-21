@@ -29,6 +29,7 @@ const SCENARIOS = {
   racestats: { label: "Race Stats (real Week 1)", at: () => LOCK + 26 * HOUR, view: "racestats", note: "Race Stats tab with the real Week 1 race day: sit-outs, tiers and all 320 heat times." },
   week1: { label: "Races, real Week 1 + bonus round", at: () => LOCK + 26 * HOUR, view: "races", note: "The real Week 1 race day with the bonus round. Use the Race director button at the bottom of the Races tab to try editing (password: webleedadmin). Edits stay in this preview." },
   copilot: { label: "Race day notices (example)", at: () => LOCK + 26 * HOUR, view: "races", note: "Week 1's races with made-up race-day notices from the Copilot import, to show how issues appear. The Race director page (password: webleedadmin) shows the import panel." },
+  finals: { label: "Finals tab (sample times)", at: () => Date.parse("2026-12-27T20:00:00Z"), hash: "#track-7", note: "The new Finals tab with made-up leaderboard times, as it will look once its leaderboard link is set. It has Smash, Leaderboard and Smash Stats, and no race views. The season tables leave it out." },
   race: { label: "Race day example", at: () => LOCK + 15 * HOUR, view: "races", note: "Made-up lineups and race times, to show how the Races tab fills in. Use the Race director button at the bottom of the Races tab to try editing (password: webleedadmin). Edits stay in this preview." },
 };
 
@@ -56,6 +57,9 @@ let env = null;
 async function setup(name) {
   const target = SCENARIOS[name].at();
   env = { STANDINGS: new MemoryKV() };
+  // Preview only: give the Finals a stand-in leaderboard link in its own scenario.
+  const fin = TRACKS.find((t) => t.finals);
+  if (fin) { if (name === "finals") fin.leaderboardUrl = "https://www.velocidrone.com/leaderboard/0/0/All"; else delete fin.leaderboardUrl; }
   const real = (name === "stats" || name === "racestats" || name === "week1" || name === "copilot") && window.STATS_FIXTURE;
   const fetchImpl = async () => new Response(page(real ? window.STATS_FIXTURE.finalRows : sample.rows), { status: 200 });
   // Two hourly runs before the target moment.

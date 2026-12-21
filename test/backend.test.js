@@ -203,10 +203,12 @@ test("live track: roster fixes apply right away; stale data refreshes in the bac
   assert.equal(site.calls, 2, "stale data triggers one background refresh");
 });
 
-test("tabs list: track 1 live, tracks 2-6 upcoming", async () => {
+test("tabs list: track 1 live, tracks 2-6 and the Finals upcoming", async () => {
   const env = { STANDINGS: new MemoryKV() };
   const body = await get(env, "/api/tracks", LOCK - HOUR, {});
-  assert.deepEqual(body.tracks.map((t) => t.status), ["live", "upcoming", "upcoming", "upcoming", "upcoming", "upcoming"]);
+  assert.deepEqual(body.tracks.map((t) => t.status), ["live", "upcoming", "upcoming", "upcoming", "upcoming", "upcoming", "upcoming"]);
+  assert.deepEqual(body.tracks.map((t) => !!t.finals), [false, false, false, false, false, false, true]);
+  assert.equal(body.tracks[6].name, "Finals");
   const up = await get(env, "/api/tracks/4", LOCK - HOUR, {});
   assert.equal(up.track.status, "upcoming");
   assert.equal(up.standings, null);
@@ -849,7 +851,7 @@ test("export: one JSON file with teams, draft, season table and Week 1 races", a
   assert.equal(body.teams.length, 10);
   assert.equal(body.teams.find((t) => t.team === "RadioMaster").teamName, "Zeeb team 5");
   assert.equal(body.draft.length, 50);
-  assert.equal(body.tracks.length, 6);
+  assert.equal(body.tracks.length, 7); // six weeks plus the Finals
   const t1 = body.tracks[0];
   assert.equal(t1.smash[0].teamName, "Loch & Load");
   assert.equal(t1.smash[0].pilots[0].leagueLb, 1);
@@ -925,4 +927,10 @@ test("Week 6 Semifinal 1 tie goes to NewBeeDrone by league decision", async () =
   const { decisionsFor } = await import("../src/copilot.js");
   const { TRACKS } = await import("../src/config.js");
   assert.equal(decisionsFor(TRACKS.find((t) => t.id === 6), {}).semi1.winner, "NewBeeDrone");
+});
+
+test("the Finals track adds no week to the season standings", async () => {
+  const env = { STANDINGS: new MemoryKV() };
+  const body = await get(env, "/api/overall", LOCK - HOUR, {});
+  assert.deepEqual(body.weeks.map((w) => w.id), [1, 2, 3, 4, 5, 6]);
 });
