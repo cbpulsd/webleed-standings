@@ -920,3 +920,9 @@ test("Track 6 counts only the Air 65 Racing", async () => {
   assert.equal(quadAllowed({ model: "Air 65" }, quad), false);
   assert.equal(quadAllowed({ model: "Mobula 6 2024" }, quad), false);
 });
+
+test("Week 6 Semifinal 1 tie goes to NewBeeDrone by league decision", async () => {
+  const { decisionsFor } = await import("../src/copilot.js");
+  const { TRACKS } = await import("../src/config.js");
+  assert.equal(decisionsFor(TRACKS.find((t) => t.id === 6), {}).semi1.winner, "NewBeeDrone");
+});
