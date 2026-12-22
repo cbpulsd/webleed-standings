@@ -934,3 +934,21 @@ test("the Finals track adds no week to the season standings", async () => {
   const body = await get(env, "/api/overall", LOCK - HOUR, {});
   assert.deepEqual(body.weeks.map((w) => w.id), [1, 2, 3, 4, 5, 6]);
 });
+
+test("temporary feed check reports each version's fields and differences, saving nothing", async () => {
+  const { encrypt } = await import("../src/gameapi.js");
+  const env = { STANDINGS: new MemoryKV() };
+  const seen = [];
+  const fetchImpl = async (u, init) => {
+    seen.push(init.body);
+    const n = seen.length;
+    const tracktimes = [{ playername: "Blastaa", lap_time: n === 1 ? "64.000" : "63.450", model_id: 1, user_id: 5, sim_version: n === 1 ? "1.16" : "1.17" }];
+    return new Response(await encrypt(JSON.stringify({ success: true, tracktimes })), { status: 200 });
+  };
+  const body = await get(env, "/api/health/feed?velocidroneTrack=2234&versions=1.16,1.17,bad&pilot=Blastaa", LOCK, { fetchImpl });
+  assert.deepEqual(Object.keys(body.versions), ["1.16", "1.17"]);
+  assert.ok(body.versions["1.17"].rowFields.includes("sim_version"));
+  assert.equal(body.versions["1.16"].pilotRows.length, 1);
+  assert.deepEqual(body.differences[0].onlyIn["1.17"], ["Blastaa|63.450"]);
+  assert.equal(env.STANDINGS.data.size, 0);
+});

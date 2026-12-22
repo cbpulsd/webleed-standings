@@ -220,6 +220,42 @@ export async function route(request, url, env, ctx, now, deps = {}) {
     return json(detail(track, record, now), 200, record?.status === "locked" ? "public, max-age=3600" : "public, max-age=60");
   }
 
+  // TEMPORARY read-only feed check (old vs new client): asks the game endpoint for one track
+  // as several sim versions and reports every field the replies carry. Saves nothing.
+  //   ?velocidroneTrack=2234&versions=1.16,1.17,none&pilot=Blastaa
+  if (request.method === "GET" && parts[1] === "health" && parts[2] === "feed" && parts.length === 3) {
+    const vdTrack = url.searchParams.get("velocidroneTrack") || "";
+    if (!/^\d{1,7}$/.test(vdTrack)) return json({ error: "velocidroneTrack must be a number" }, 400, "no-store");
+    const versions = (url.searchParams.get("versions") || "1.16").split(",").map((v) => v.trim()).filter((v) => /^(none|\d{1,2}\.\d{1,3}(\.\d{1,3})?)$/.test(v)).slice(0, 6);
+    const pilot = norm((url.searchParams.get("pilot") || "").slice(0, 40));
+    const raceMode = /^\d{1,2}$/.test(url.searchParams.get("raceMode") || "") ? Number(url.searchParams.get("raceMode")) : 6;
+    const out = { velocidroneTrack: vdTrack, raceMode, checkedAt: new Date(now).toISOString(), versions: {} };
+    const sets = {};
+    for (const v of versions) {
+      try {
+        const data = await fetchGameLeaderboard({ trackId: vdTrack, simVersion: v === "none" ? null : v, raceMode }, deps.fetchImpl);
+        const times = Array.isArray(data?.tracktimes) ? data.tracktimes : [];
+        const fields = [...new Set(times.flatMap((t) => Object.keys(t)))];
+        const { tracktimes, ...rest } = data || {};
+        sets[v] = new Set(times.map((t) => `${t.playername}|${t.lap_time}`));
+        out.versions[v] = {
+          count: times.length, replyKeys: Object.keys(data || {}), otherReplyFields: rest, rowFields: fields,
+          firstRows: times.slice(0, 2),
+          pilotRows: pilot ? times.filter((t) => norm(String(t.playername || "")) === pilot) : [],
+        };
+      } catch (err) {
+        out.versions[v] = { error: String(err?.message || err).slice(0, 200) };
+      }
+    }
+    const ok = Object.keys(sets);
+    if (ok.length > 1) {
+      const [a, ...others] = ok;
+      out.differences = others.map((b) => ({ versions: `${a} vs ${b}`,
+        onlyIn: { [a]: [...sets[a]].filter((x) => !sets[b].has(x)).slice(0, 20), [b]: [...sets[b]].filter((x) => !sets[a].has(x)).slice(0, 20) } }));
+    }
+    return json(out, 200, "no-store");
+  }
+
   // Read-only source check: calls the game endpoint once, saves nothing.
   //   ?velocidroneTrack=2174  check another Velocidrone track ID (e.g. a tryout track)
   //   ?pilot=xer              show exactly how one roster name matches

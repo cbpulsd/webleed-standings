@@ -77,7 +77,7 @@ export function gameRows(data) {
 }
 
 export async function fetchGameLeaderboard({ trackId, simVersion = "1.16", count = 200, raceMode = 6, protectedTrack = 1 }, fetchImpl = fetch) {
-  const query = `track_id=${trackId}&sim_version=${simVersion}&offset=0&count=${count}&protected_track_value=${protectedTrack}&race_mode=${raceMode}`;
+  const query = `track_id=${trackId}${simVersion == null ? "" : `&sim_version=${simVersion}`}&offset=0&count=${count}&protected_track_value=${protectedTrack}&race_mode=${raceMode}`;
   const body = "post_data=" + encodeURIComponent(await encrypt(query));
   const res = await fetchImpl(ENDPOINT, { method: "POST", headers: HEADERS, body });
   const text = await res.text();
