@@ -203,7 +203,7 @@ test("live track: roster fixes apply right away; stale data refreshes in the bac
   assert.equal(site.calls, 2, "stale data triggers one background refresh");
 });
 
-test("tabs list: track 1 live, tracks 2-6 and the Finals upcoming", async () => {
+test("tabs list: track 1 live, tracks 2-6 and the Finals upcoming before they open", async () => {
   const env = { STANDINGS: new MemoryKV() };
   const body = await get(env, "/api/tracks", LOCK - HOUR, {});
   assert.deepEqual(body.tracks.map((t) => t.status), ["live", "upcoming", "upcoming", "upcoming", "upcoming", "upcoming", "upcoming"]);
